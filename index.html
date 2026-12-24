@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07152c">
+  <link rel="icon" href="data:,">
+  <title>Una noche para Anghello</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      --gold: #f6d890;
+      --ink: #18263a;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow: hidden;
+      color: #fff8e9;
+      background:
+        radial-gradient(ellipse at 50% 76%, #1c3551 0, transparent 42%),
+        linear-gradient(180deg, #07142b 0%, #102440 72%, #1a2e47 100%);
+    }
+
+    button { font: inherit; }
+
+    .sky {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .star {
+      position: absolute;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #fff4d1;
+      opacity: .65;
+      box-shadow: 0 0 8px #fff4d1;
+      animation: twinkle 3.5s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkle { to { opacity: .18; transform: scale(.65); } }
+
+    .snowflake {
+      position: absolute;
+      top: -12px;
+      color: #fff;
+      opacity: .78;
+      text-shadow: 0 0 8px #d9efff;
+      animation: snowfall linear infinite;
+    }
+
+    @keyframes snowfall {
+      to { transform: translate3d(38px, 110vh, 0) rotate(240deg); }
+    }
+
+    header {
+      position: absolute;
+      z-index: 2;
+      top: clamp(18px, 4vh, 34px);
+      left: 16px;
+      right: 16px;
+      text-align: center;
+      pointer-events: none;
+      text-shadow: 0 2px 16px #07152c;
+    }
+
+    h1 {
+      margin: 0;
+      color: #ffe6aa;
+      font-size: clamp(1.55rem, 5vw, 2.5rem);
+      font-weight: 400;
+      letter-spacing: .035em;
+    }
+
+    header p {
+      margin: 9px auto 0;
+      max-width: 440px;
+      color: #e0e8f1;
+      font-size: clamp(.9rem, 2.8vw, 1.05rem);
+      line-height: 1.45;
+    }
+
+    .scene-window {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+    }
+
+    .scene {
+      position: absolute;
+      left: 50%;
+      bottom: -1px;
+      width: min(1120px, 115vh);
+      min-width: 760px;
+      height: min(790px, 91vh);
+      transform: translateX(calc(-50% + var(--pan, 0px)));
+      transition: transform .45s cubic-bezier(.2,.75,.25,1);
+      will-change: transform;
+    }
+
+    .tree-art { width: 100%; height: 100%; overflow: visible; }
+
+    .ribbon {
+      cursor: pointer;
+      outline: none;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: filter .2s, transform .2s;
+    }
+
+    .ribbon:hover, .ribbon:focus-visible {
+      filter: drop-shadow(0 0 12px #fff2ad);
+      transform: scale(1.16);
+    }
+
+    .ribbon:focus-visible .hit-area { stroke: #fff7dc; stroke-width: 3px; }
+
+    .hint {
+      position: absolute;
+      z-index: 3;
+      bottom: max(90px, 12vh);
+      left: 50%;
+      width: max-content;
+      max-width: calc(100vw - 40px);
+      transform: translateX(-50%);
+      color: #fff2d3;
+      font-size: .95rem;
+      text-align: center;
+      text-shadow: 0 2px 9px #07152c;
+      pointer-events: none;
+      animation: hint-glow 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes hint-glow { to { opacity: .66; } }
+
+    .controls {
+      position: absolute;
+      z-index: 4;
+      left: 50%;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(-50%);
+    }
+
+    .control, .music {
+      min-width: 46px;
+      min-height: 46px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1px solid #f6d8908c;
+      border-radius: 999px;
+      color: #fff2d3;
+      background: #0a1b31d9;
+      box-shadow: 0 4px 18px #02091465;
+      cursor: pointer;
+      transition: background .2s, transform .2s;
+    }
+
+    .control:hover, .music:hover { background: #243b55; transform: translateY(-2px); }
+    .control { font-family: Arial, sans-serif; font-size: 1.35rem; }
+    .music { padding: 0 16px; font-size: .9rem; }
+
+    .letter-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background: #030914a8;
+      backdrop-filter: blur(5px);
+      animation: fade-in .25s ease-out;
+    }
+
+    .letter-backdrop[hidden] { display: none; }
+
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+    .letter {
+      position: relative;
+      width: min(490px, 100%);
+      padding: clamp(32px, 8vw, 54px) clamp(25px, 8vw, 52px);
+      border: 1px solid #aa7e48;
+      border-radius: 4px;
+      color: var(--ink);
+      text-align: center;
+      background:
+        linear-gradient(90deg, #b8874c14 1px, transparent 1px) 0 0 / 17px 100%,
+        linear-gradient(180deg, #fff0cf, #f1d9aa 48%, #f9e8c5);
+      box-shadow: 0 18px 70px #0009, inset 0 0 35px #a5793b25;
+      animation: unroll .42s cubic-bezier(.2,.8,.3,1);
+    }
+
+    @keyframes unroll {
+      from { opacity: 0; transform: scaleY(.55) translateY(12px); }
+      to { opacity: 1; transform: scaleY(1) translateY(0); }
+    }
+
+    .letter::before, .letter::after {
+      position: absolute;
+      left: 13px;
+      right: 13px;
+      height: 9px;
+      content: "";
+      border: 1px solid #a77c49;
+      border-radius: 50%;
+    }
+
+    .letter::before { top: 9px; }
+    .letter::after { bottom: 9px; }
+
+    .letter-close {
+      position: absolute;
+      top: 16px;
+      right: 17px;
+      width: 36px;
+      height: 36px;
+      border: 0;
+      border-radius: 50%;
+      color: #5d4932;
+      background: #72542b18;
+      cursor: pointer;
+      font: 1.5rem/1 Arial, sans-serif;
+    }
+
+    .letter-close:hover { background: #72542b30; }
+
+    .letter-kicker {
+      margin: 0 0 12px;
+      color: #8a6237;
+      font-size: .8rem;
+      letter-spacing: .17em;
+      text-transform: uppercase;
+    }
+
+    .letter h2 {
+      margin: 0 0 20px;
+      color: #53391f;
+      font-size: 1.7rem;
+      font-weight: 400;
+    }
+
+    .letter-message {
+      margin: 0;
+      color: #3e352c;
+      font-size: clamp(1.08rem, 4vw, 1.25rem);
+      line-height: 1.75;
+    }
+
+    .letter-signoff {
+      margin: 24px 0 0;
+      color: #805b35;
+      font-size: 1.05rem;
+      font-style: italic;
+    }
+
+    @media (max-height: 650px) {
+      .scene { height: 88vh; }
+      header { top: 12px; }
+      .hint { bottom: 72px; }
+      .controls { bottom: 12px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <header>
+    <h1>Una noche para Anghello</h1>
+    <p>En este bosque nevado hay siete listones con algo bonito para ti.</p>
+  </header>
+
+  <main class="scene-window" id="sceneWindow" aria-label="Bosque navideño interactivo">
+    <div class="scene" id="scene">
+      <svg class="tree-art" viewBox="0 0 1100 790" role="img" aria-label="Un búho amarillo descansa en un árbol junto a siete listones de colores">
+        <defs>
+          <linearGradient id="bark" x1="0" x2="1">
+            <stop offset="0" stop-color="#36251e"/>
+            <stop offset=".48" stop-color="#60402c"/>
+            <stop offset="1" stop-color="#38271f"/>
+          </linearGradient>
+          <radialGradient id="candleGlow">
+            <stop stop-color="#ffd779" stop-opacity=".52"/>
+            <stop offset="1" stop-color="#ffd779" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="softGlow" x="-100%" y="-100%" width="300%" height="300%">
+            <feGaussianBlur stdDeviation="8"/>
+          </filter>
+        </defs>
+
+        <ellipse cx="548" cy="704" rx="570" ry="88" fill="#e8f1f5"/>
+        <ellipse cx="548" cy="692" rx="470" ry="43" fill="#fff" opacity=".73"/>
+        <ellipse cx="548" cy="710" rx="420" ry="34" fill="#c9d9e3" opacity=".38"/>
+
+        <g fill="#fff" opacity=".75">
+          <circle cx="124" cy="678" r="3"/><circle cx="204" cy="695" r="2"/>
+          <circle cx="312" cy="671" r="2.5"/><circle cx="854" cy="685" r="3"/>
+          <circle cx="964" cy="669" r="2"/><circle cx="1030" cy="697" r="3"/>
+        </g>
+
+        <g stroke="url(#bark)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+          <path d="M510 706 C526 606 515 518 534 428 C550 342 537 245 555 151 C561 114 569 82 582 53"
+                stroke-width="63"/>
+          <path d="M535 493 C473 447 408 396 325 344 C292 323 262 300 235 267"
+                stroke-width="30"/>
+          <path d="M533 420 C600 379 668 337 740 281 C770 257 794 231 815 198"
+                stroke-width="29"/>
+          <path d="M545 345 C489 307 438 262 397 216 C374 189 356 160 343 127"
+                stroke-width="23"/>
+          <path d="M550 277 C604 240 655 201 700 158 C719 139 735 119 747 94"
+                stroke-width="21"/>
+          <path d="M524 544 C454 527 391 511 330 478 C294 458 271 437 250 408"
+                stroke-width="20"/>
+          <path d="M532 537 C609 510 682 486 746 449 C776 431 800 409 819 382"
+                stroke-width="21"/>
+          <path d="M552 217 C521 184 498 151 480 116" stroke-width="13"/>
+          <path d="M577 171 C607 136 626 105 639 72" stroke-width="12"/>
+          <path d="M360 366 C324 356 293 345 268 326" stroke-width="12"/>
+          <path d="M718 299 C755 294 785 282 811 264" stroke-width="12"/>
+          <path d="M392 237 C369 219 350 198 335 173" stroke-width="10"/>
+          <path d="M676 181 C704 166 727 146 745 124" stroke-width="10"/>
+          <path d="M369 495 C331 488 302 474 279 455" stroke-width="10"/>
+          <path d="M710 469 C750 463 782 447 805 425" stroke-width="10"/>
+        </g>
+
+        <g fill="#29483f">
+          <ellipse cx="290" cy="317" rx="18" ry="8" transform="rotate(31 290 317)"/>
+          <ellipse cx="365" cy="197" rx="17" ry="8" transform="rotate(59 365 197)"/>
+          <ellipse cx="770" cy="252" rx="17" ry="8" transform="rotate(-42 770 252)"/>
+          <ellipse cx="430" cy="273" rx="17" ry="8" transform="rotate(35 430 273)"/>
+          <ellipse cx="727" cy="143" rx="16" ry="8" transform="rotate(-42 727 143)"/>
+          <ellipse cx="304" cy="464" rx="17" ry="8" transform="rotate(35 304 464)"/>
+          <ellipse cx="774" cy="438" rx="16" ry="8" transform="rotate(-34 774 438)"/>
+          <ellipse cx="500" cy="151" rx="15" ry="7" transform="rotate(55 500 151)"/>
+          <ellipse cx="624" cy="116" rx="15" ry="7" transform="rotate(-55 624 116)"/>
+        </g>
+        <g fill="#35594b" opacity=".9">
+          <ellipse cx="312" cy="330" rx="11" ry="5" transform="rotate(-28 312 330)"/>
+          <ellipse cx="389" cy="214" rx="12" ry="5" transform="rotate(-45 389 214)"/>
+          <ellipse cx="747" cy="274" rx="12" ry="5" transform="rotate(37 747 274)"/>
+          <ellipse cx="697" cy="163" rx="11" ry="5" transform="rotate(38 697 163)"/>
+          <ellipse cx="333" cy="478" rx="11" ry="5" transform="rotate(-29 333 478)"/>
+          <ellipse cx="750" cy="453" rx="11" ry="5" transform="rotate(30 750 453)"/>
+        </g>
+
+        <g aria-label="Búho amarillo">
+          <ellipse cx="711" cy="191" rx="37" ry="43" fill="#f4c94e"/>
+          <path d="M680 169 680 143 700 159M741 169 741 143 722 159" fill="#eab83c"/>
+          <ellipse cx="698" cy="184" rx="13" ry="15" fill="#fff4d6"/>
+          <ellipse cx="724" cy="184" rx="13" ry="15" fill="#fff4d6"/>
+          <circle cx="701" cy="185" r="5" fill="#2a2926"/>
+          <circle cx="721" cy="185" r="5" fill="#2a2926"/>
+          <circle cx="703" cy="183" r="1.7" fill="#fff"/>
+          <circle cx="723" cy="183" r="1.7" fill="#fff"/>
+          <path d="m706 198 6 7 6-7" fill="#e58d39"/>
+          <path d="M680 207 Q712 228 742 204 Q737 229 712 232 Q690 229 680 207" fill="#d9a83e"/>
+          <path d="M685 214q-10 9-8 18 13-2 20-12M737 213q10 8 7 18-12-2-19-12" fill="#f2c64a"/>
+          <path d="M696 229 693 236m29-7 3 7" stroke="#a26b37" stroke-width="3" stroke-linecap="round"/>
+        </g>
+
+        <g class="ribbon" role="button" tabindex="0" data-letter="0" aria-label="Abrir listón rojo: mi lugar favorito">
+          <circle class="hit-area" cx="235" cy="268" r="23" fill="transparent"/>
+          <path d="M235 276 230 302 238 298 242 306 242 276" fill="#c64952"/>
+          <path d="M235 277 Q215 273 220 261 Q224 253 235 268 Q242 254 251 261 Q257 272 235 277Z" fill="#e25a5d"/>
+          <circle cx="235" cy="272" r="4" fill="#ffdb91"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="1" aria-label="Abrir listón naranja: gracias por existir">
+          <circle class="hit-area" cx="343" cy="129" r="23" fill="transparent"/>
+          <path d="M343 137 337 161 345 157 350 165 350 137" fill="#d67d39"/>
+          <path d="M343 138 Q323 134 328 122 Q332 114 343 129 Q350 115 359 122 Q365 133 343 138Z" fill="#ee9b49"/>
+          <circle cx="343" cy="133" r="4" fill="#ffe3a6"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="2" aria-label="Abrir listón amarillo: tu sonrisa">
+          <circle class="hit-area" cx="747" cy="96" r="23" fill="transparent"/>
+          <path d="M747 104 741 128 749 124 754 132 754 104" fill="#d3a72f"/>
+          <path d="M747 105 Q727 101 732 89 Q736 81 747 96 Q754 82 763 89 Q769 100 747 105Z" fill="#f2ca50"/>
+          <circle cx="747" cy="100" r="4" fill="#fff0bc"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="3" aria-label="Abrir listón verde: crecer a tu lado">
+          <circle class="hit-area" cx="815" cy="200" r="23" fill="transparent"/>
+          <path d="M815 208 809 232 817 228 822 236 822 208" fill="#438866"/>
+          <path d="M815 209 Q795 205 800 193 Q804 185 815 200 Q822 186 831 193 Q837 204 815 209Z" fill="#57a87f"/>
+          <circle cx="815" cy="204" r="4" fill="#f7dda0"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="4" aria-label="Abrir listón azul: mi paz">
+          <circle class="hit-area" cx="250" cy="410" r="23" fill="transparent"/>
+          <path d="M250 418 244 442 252 438 257 446 257 418" fill="#4e7faf"/>
+          <path d="M250 419 Q230 415 235 403 Q239 395 250 410 Q257 396 266 403 Q272 414 250 419Z" fill="#6da5d5"/>
+          <circle cx="250" cy="414" r="4" fill="#ffdfa1"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="5" aria-label="Abrir listón violeta: cada pequeño momento">
+          <circle class="hit-area" cx="819" cy="383" r="23" fill="transparent"/>
+          <path d="M819 391 813 415 821 411 826 419 826 391" fill="#8a68a6"/>
+          <path d="M819 392 Q799 388 804 376 Q808 368 819 383 Q826 369 835 376 Q841 387 819 392Z" fill="#aa84c4"/>
+          <circle cx="819" cy="387" r="4" fill="#f8dda5"/>
+        </g>
+        <g class="ribbon" role="button" tabindex="0" data-letter="6" aria-label="Abrir listón rosa: te quiero">
+          <circle class="hit-area" cx="550" cy="350" r="23" fill="transparent"/>
+          <path d="M550 358 544 382 552 378 557 386 557 358" fill="#c66f8d"/>
+          <path d="M550 359 Q530 355 535 343 Q539 335 550 350 Q557 336 566 343 Q572 354 550 359Z" fill="#e994ac"/>
+          <circle cx="550" cy="354" r="4" fill="#ffe4ad"/>
+        </g>
+
+        <g aria-label="Velas encendidas">
+          <circle cx="373" cy="655" r="62" fill="url(#candleGlow)" filter="url(#softGlow)"/>
+          <circle cx="715" cy="661" r="66" fill="url(#candleGlow)" filter="url(#softGlow)"/>
+          <g>
+            <rect x="355" y="613" width="24" height="57" rx="4" fill="#f4e4c4"/>
+            <path d="M355 628h24M355 644h24" stroke="#cfaa77" opacity=".65"/>
+            <path d="M367 613 Q352 596 367 580 Q382 597 367 613" fill="#ffc64f"/>
+            <path d="M367 609 Q361 599 367 590 Q375 600 367 609" fill="#fff2b8"/>
+            <path d="M367 614v7" stroke="#4a3827" stroke-width="2"/>
+          </g>
+          <g>
+            <rect x="698" y="615" width="25" height="58" rx="4" fill="#f5e6ca"/>
+            <path d="M698 630h25M698 647h25" stroke="#cfaa77" opacity=".65"/>
+            <path d="M710 615 Q695 598 710 582 Q725 599 710 615" fill="#ffc64f"/>
+            <path d="M710 611 Q704 601 710 592 Q718 602 710 611" fill="#fff2b8"/>
+            <path d="M710 616v7" stroke="#4a3827" stroke-width="2"/>
+          </g>
+          <g>
+            <rect x="531" y="648" width="20" height="46" rx="4" fill="#f5e6ca"/>
+            <path d="M531 661h20M531 675h20" stroke="#cfaa77" opacity=".65"/>
+            <path d="M541 648 Q528 633 541 620 Q554 634 541 648" fill="#ffc64f"/>
+            <path d="M541 645 Q536 636 541 629 Q547 637 541 645" fill="#fff2b8"/>
+            <path d="M541 649v6" stroke="#4a3827" stroke-width="2"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+  </main>
+
+  <div class="hint" aria-hidden="true">Toca un listón para descubrir tu mensaje ✨</div>
+  <nav class="controls" aria-label="Controles del bosque">
+    <button class="control" id="left" type="button" aria-label="Mover el bosque a la izquierda">←</button>
+    <button class="music" id="music" type="button" aria-pressed="false">♫ Música: apagada</button>
+    <button class="control" id="right" type="button" aria-label="Mover el bosque a la derecha">→</button>
+  </nav>
+
+  <div class="letter-backdrop" id="letterBackdrop" hidden>
+    <section class="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle" aria-describedby="letterMessage">
+      <button class="letter-close" type="button" id="closeLetter" aria-label="Cerrar carta">×</button>
+      <p class="letter-kicker">Un pensamiento para ti</p>
+      <h2 id="letterTitle">Querido Anghello</h2>
+      <p class="letter-message" id="letterMessage"></p>
+      <p class="letter-signoff">Con todo mi cariño ✨</p>
+    </section>
+  </div>
+
+  <script>
+    const messages = [
+      "Entre todos los lugares del mundo, mi favorito siempre será aquel donde estés tú.",
+      "Gracias por existir y por hacer que tantos días normales se sientan especiales.",
+      "Tu sonrisa tiene esa magia de hacer que hasta el invierno se sienta calientito.",
+      "Me encanta la persona que soy cuando estoy contigo. Qué bonito es crecer a tu lado.",
+      "En medio de cualquier tormenta, pensar en ti siempre me devuelve un poquito de paz.",
+      "No necesito grandes aventuras: mis momentos pequeños favoritos son los que comparto contigo.",
+      "Si pudiera pedir un deseo esta Navidad, pediría seguir juntando recuerdos contigo. Te quiero."
+    ];
+
+    const sky = document.getElementById("sky");
+    for (let i = 0; i < 38; i++) {
+      const flake = document.createElement("span");
+      flake.className = "snowflake";
+      flake.textContent = i % 4 === 0 ? "✧" : "•";
+      flake.style.left = `${Math.random() * 100}%`;
+      flake.style.fontSize = `${8 + Math.random() * 12}px`;
+      flake.style.animationDuration = `${8 + Math.random() * 14}s`;
+      flake.style.animationDelay = `${-Math.random() * 20}s`;
+      sky.append(flake);
+    }
+    for (let i = 0; i < 34; i++) {
+      const star = document.createElement("span");
+      star.className = "star";
+      star.style.left = `${Math.random() * 100}%`;
+      star.style.top = `${Math.random() * 63}%`;
+      star.style.animationDelay = `${Math.random() * 4}s`;
+      sky.append(star);
+    }
+
+    const scene = document.getElementById("scene");
+    const sceneWindow = document.getElementById("sceneWindow");
+    let pan = 0;
+    const move = (direction) => {
+      pan = Math.max(-260, Math.min(260, pan + direction * 90));
+      scene.style.setProperty("--pan", `${pan}px`);
+    };
+    document.getElementById("left").addEventListener("click", () => move(-1));
+    document.getElementById("right").addEventListener("click", () => move(1));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") move(-1);
+      if (event.key === "ArrowRight") move(1);
+    });
+
+    let touchStartX = null;
+    sceneWindow.addEventListener("touchstart", (event) => {
+      touchStartX = event.changedTouches[0].clientX;
+    }, { passive: true });
+    sceneWindow.addEventListener("touchend", (event) => {
+      if (touchStartX === null) return;
+      const distance = event.changedTouches[0].clientX - touchStartX;
+      if (Math.abs(distance) > 45) move(distance > 0 ? 1 : -1);
+      touchStartX = null;
+    }, { passive: true });
+
+    const backdrop = document.getElementById("letterBackdrop");
+    const messageEl = document.getElementById("letterMessage");
+    let previousFocus = null;
+    const openLetter = (index) => {
+      previousFocus = document.activeElement;
+      messageEl.textContent = messages[index];
+      backdrop.hidden = false;
+      document.getElementById("closeLetter").focus();
+    };
+    const closeLetter = () => {
+      backdrop.hidden = true;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
+
+    document.querySelectorAll(".ribbon").forEach((ribbon) => {
+      const activate = () => openLetter(Number(ribbon.dataset.letter));
+      ribbon.addEventListener("click", activate);
+      ribbon.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          activate();
+        }
+      });
+    });
+    document.getElementById("closeLetter").addEventListener("click", closeLetter);
+    backdrop.addEventListener("click", (event) => {
+      if (event.target === backdrop) closeLetter();
+    });
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && !backdrop.hidden) closeLetter();
+    });
+
+    const musicButton = document.getElementById("music");
+    let audioContext = null;
+    let melodyTimer = null;
+    let noteIndex = 0;
+    const melody = [
+      [659.25, .28], [659.25, .28], [659.25, .56],
+      [659.25, .28], [659.25, .28], [659.25, .56],
+      [659.25, .28], [783.99, .28], [523.25, .38], [587.33, .18], [659.25, .7],
+      [698.46, .28], [698.46, .28], [698.46, .38], [698.46, .18],
+      [698.46, .28], [659.25, .28], [659.25, .28], [659.25, .16], [659.25, .16],
+      [659.25, .28], [587.33, .28], [587.33, .28], [659.25, .28], [587.33, .56], [783.99, .56]
+    ];
+
+    function playNextNote() {
+      if (!audioContext) return;
+      const [frequency, duration] = melody[noteIndex % melody.length];
+      noteIndex++;
+      const oscillator = audioContext.createOscillator();
+      const volume = audioContext.createGain();
+      const start = audioContext.currentTime;
+      oscillator.type = "sine";
+      oscillator.frequency.value = frequency;
+      volume.gain.setValueAtTime(.0001, start);
+      volume.gain.exponentialRampToValueAtTime(.055, start + .025);
+      volume.gain.exponentialRampToValueAtTime(.0001, start + duration);
+      oscillator.connect(volume);
+      volume.connect(audioContext.destination);
+      oscillator.start(start);
+      oscillator.stop(start + duration + .02);
+      melodyTimer = window.setTimeout(playNextNote, duration * 1000 + 100);
+    }
+
+    musicButton.addEventListener("click", async () => {
+      if (melodyTimer !== null) {
+        window.clearTimeout(melodyTimer);
+        melodyTimer = null;
+        musicButton.textContent = "♫ Música: apagada";
+        musicButton.setAttribute("aria-pressed", "false");
+        return;
+      }
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) {
+        musicButton.textContent = "Audio no disponible";
+        return;
+      }
+      audioContext ??= new AudioContextClass();
+      await audioContext.resume();
+      musicButton.textContent = "♫ Música: encendida";
+      musicButton.setAttribute("aria-pressed", "true");
+      playNextNote();
+    });
+  </script>
+</body>
+</html>
